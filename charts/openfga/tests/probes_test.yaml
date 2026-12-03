@@ -33,7 +33,7 @@ tests:
   - it: should run openfga healthcheck when gRPC TLS is enabled
     template: templates/deployment.yaml
     set:
-      image.tag: v1.23.0
+      image.tag: v1.24.0
       grpc.tls.enabled: true
     asserts:
       - equal:
@@ -56,7 +56,7 @@ tests:
   - it: should run openfga healthcheck when gRPC TLS is enabled whatever the HTTP settings
     template: templates/deployment.yaml
     set:
-      image.tag: v1.23.0
+      image.tag: v1.24.0
       grpc.tls.enabled: true
       http.tls.enabled: true
     asserts:
@@ -67,7 +67,7 @@ tests:
   - it: should run openfga healthcheck when gRPC TLS is enabled and HTTP is disabled
     template: templates/deployment.yaml
     set:
-      image.tag: v1.23.0
+      image.tag: v1.24.0
       grpc.tls.enabled: true
       http.enabled: false
     asserts:
@@ -78,7 +78,7 @@ tests:
   - it: should keep grpc_health_probe for images without openfga healthcheck
     template: templates/deployment.yaml
     set:
-      image.tag: v1.22.1
+      image.tag: v1.23.0
       grpc.tls.enabled: true
       grpc.tls.cert: /certs/tls.crt
       grpc.tls.key: /certs/tls.key
@@ -93,6 +93,28 @@ tests:
             - -tls-ca-cert=/certs/ca.crt
             - -tls-client-cert=/certs/tls.crt
             - -tls-client-key=/certs/tls.key
+
+  - it: should run openfga healthcheck when image.tag is not set and the appVersion has the command
+    template: templates/deployment.yaml
+    chart:
+      appVersion: v1.24.0
+    set:
+      grpc.tls.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.exec.command
+          value: ["/openfga", "healthcheck"]
+
+  - it: should keep grpc_health_probe when image.tag is not set and the appVersion does not have the command
+    template: templates/deployment.yaml
+    chart:
+      appVersion: v1.23.0
+    set:
+      grpc.tls.enabled: true
+    asserts:
+      - equal:
+          path: spec.template.spec.containers[0].livenessProbe.exec.command[0]
+          value: grpc_health_probe
 
   - it: should prefer custom probes
     template: templates/deployment.yaml
@@ -128,7 +150,7 @@ tests:
     release:
       name: rel
     set:
-      image.tag: v1.23.0
+      image.tag: v1.24.0
       grpc.addr: 0.0.0.0:9000
     asserts:
       - equal:
@@ -140,7 +162,7 @@ tests:
     release:
       name: rel
     set:
-      image.tag: v1.23.0
+      image.tag: v1.24.0
       grpc.tls.enabled: true
     asserts:
       - equal:
@@ -152,7 +174,7 @@ tests:
     release:
       name: rel
     set:
-      image.tag: v1.22
+      image.tag: v1.23
     asserts:
       - equal:
           path: spec.containers[0].command

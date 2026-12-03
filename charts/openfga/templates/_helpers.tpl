@@ -249,12 +249,12 @@ Return true if a secret object should be created
 
 {{/*
 Returns "true" when the OpenFGA image provides the `openfga healthcheck` command. Images tagged with
-an older release (such as v1.22.1 or v1.22) only ship the grpc_health_probe binary. Other tags, such
-as custom builds, are assumed to provide the command.
+a release older than v1.24.0 (such as v1.23.0 or v1.23) only ship the grpc_health_probe binary. Other
+tags, such as custom builds, are assumed to provide the command.
 */}}
 {{- define "openfga.hasHealthcheckCommand" -}}
 {{- $version := regexFind "^v?[0-9]+\\.[0-9]+(\\.[0-9]+)?" (toString (.Values.image.tag | default .Chart.AppVersion)) -}}
-{{- if not (and $version (semverCompare "<1.23.0" $version)) -}}
+{{- if not (and $version (semverCompare "<1.24.0" $version)) -}}
 true
 {{- end -}}
 {{- end -}}
