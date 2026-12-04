@@ -6,6 +6,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       dependencies:
         patterns:
@@ -15,6 +17,8 @@ updates:
     directory: "/charts/openfga"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       dependencies:
         patterns:
@@ -24,6 +28,8 @@ updates:
     directory: "/operator"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       dependencies:
         patterns:
@@ -33,6 +39,8 @@ updates:
     directory: "/operator"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       dependencies:
         patterns:
