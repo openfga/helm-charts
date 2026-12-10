@@ -361,6 +361,9 @@ autoscaling:
 
 nodeSelector: {}
 
+# Name of an existing PriorityClass for the OpenFGA pods and the Helm hook migration Job.
+priorityClassName: ""
+
 tolerations: []
 
 topologySpreadConstraints: []

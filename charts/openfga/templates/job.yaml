@@ -62,6 +62,9 @@ spec:
         {{- include "common.tplvalues.render" ( dict "value" .Values.migrate.sidecars "context" $) | nindent 8 }}
         {{- end }}
       restartPolicy: Never
+      {{- with .Values.priorityClassName }}
+      priorityClassName: {{ . | quote }}
+      {{- end }}
       {{- with .Values.migrate.extraVolumes }}
       volumes:
         {{- toYaml . | nindent 8 }}

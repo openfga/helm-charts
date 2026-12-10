@@ -1,0 +1,46 @@
+suite: priorityClassName
+templates:
+  - templates/deployment.yaml
+  - templates/job.yaml
+set:
+  datastore.engine: postgres
+  datastore.uri: "postgres://localhost/openfga"
+  datastore.applyMigrations: true
+  datastore.migrationType: job
+tests:
+  - it: should not render priorityClassName when not set
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+
+  - it: should accept null to clear priorityClassName
+    set:
+      priorityClassName: null
+    asserts:
+      - notExists:
+          path: spec.template.spec.priorityClassName
+
+  - it: should render priorityClassName on the deployment
+    template: templates/deployment.yaml
+    set:
+      priorityClassName: high-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: high-priority
+
+  - it: should render priorityClassName on the migration job
+    template: templates/job.yaml
+    set:
+      priorityClassName: high-priority
+    asserts:
+      - equal:
+          path: spec.template.spec.priorityClassName
+          value: high-priority
+
+  - it: should reject priorityClassName that is not a string
+    set:
+      priorityClassName: {name: high-priority}
+    asserts:
+      - failedTemplate:
+          errorPattern: priorityClassName
