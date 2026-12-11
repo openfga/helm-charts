@@ -305,7 +305,7 @@ Name of the service account the migration hook Job runs as
 */}}
 {{- define "openfga.migrate.hookServiceAccountName" -}}
 {{- if and .Values.serviceAccount.create (include "openfga.migrate.preInstallHook" .) -}}
-{{ include "openfga.fullname" . }}-migrate
+{{ include "openfga.fullname" . | trunc 55 | trimSuffix "-" }}-migrate
 {{- else -}}
 {{ include "openfga.serviceAccountName" . }}
 {{- end -}}

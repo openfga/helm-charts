@@ -200,6 +200,16 @@ tests:
           path: spec.template.spec.serviceAccountName
           value: RELEASE-NAME-openfga
 
+  - it: runs as the migration ServiceAccount under its capped name
+    set:
+      datastore.engine: postgres
+      datastore.uriSecret: my-secret
+      fullnameOverride: openfga-with-a-full-name-override-of-sixty-three-characters-xyz
+    asserts:
+      - equal:
+          path: spec.template.spec.serviceAccountName
+          value: openfga-with-a-full-name-override-of-sixty-three-charac-migrate
+
   - it: runs as the existing ServiceAccount when the chart does not create one
     set:
       datastore.engine: postgres
