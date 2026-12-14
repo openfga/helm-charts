@@ -122,6 +122,7 @@ customStartupProbe: {}
 service:
   annotations: {}
   type: ClusterIP
+  # Port the Service exposes for the HTTP API. The container keeps listening on the port from `http.addr`.
   port: 8080
 
 telemetry:
