@@ -64,7 +64,7 @@ spec:
       {{- if .Values.telemetry.metrics.enabled }}
       {{- $port := dict "prometheus.io/port" (toString (split ":" .Values.telemetry.metrics.addr)._1) }}
       {{- $defaults := dict "prometheus.io/scrape" "true" "prometheus.io/path" "/metrics" }}
-      {{- $podAnnotations = merge $podAnnotations $port (.Values.telemetry.metrics.podAnnotations | default dict) $defaults }}
+      {{- $podAnnotations = mergeOverwrite $defaults (.Values.telemetry.metrics.podAnnotations | default dict) $port $podAnnotations }}
       {{- end }}
       {{- with $podAnnotations }}
       annotations:

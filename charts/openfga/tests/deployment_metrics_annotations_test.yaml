@@ -45,6 +45,17 @@ tests:
             prometheus.io/path: /metrics
             prometheus.io/port: "15020"
 
+  - it: should let an empty value in podAnnotations win
+    set:
+      telemetry.metrics.podAnnotations:
+        example.com/team: auth
+      podAnnotations:
+        example.com/team: ""
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["example.com/team"]
+          value: ""
+
   - it: should not ask Prometheus to scrape when metrics are disabled
     set:
       telemetry.metrics.enabled: false
