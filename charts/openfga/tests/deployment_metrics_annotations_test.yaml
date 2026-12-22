@@ -1,0 +1,68 @@
+suite: deployment - Prometheus annotations
+templates:
+  - templates/deployment.yaml
+tests:
+  - it: should add the scrape annotations by default
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations
+          value:
+            prometheus.io/scrape: "true"
+            prometheus.io/path: /metrics
+            prometheus.io/port: "2112"
+
+  - it: should take the port from telemetry.metrics.addr
+    set:
+      telemetry.metrics.addr: 0.0.0.0:9100
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["prometheus.io/port"]
+          value: "9100"
+
+  - it: should use telemetry.metrics.podAnnotations
+    set:
+      telemetry.metrics.podAnnotations:
+        prometheus.io/scrape: "false"
+        example.com/team: auth
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["prometheus.io/scrape"]
+          value: "false"
+      - equal:
+          path: spec.template.metadata.annotations["example.com/team"]
+          value: auth
+
+  - it: should let podAnnotations win
+    set:
+      podAnnotations:
+        prometheus.io/scrape: "false"
+        prometheus.io/port: "15020"
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations
+          value:
+            prometheus.io/scrape: "false"
+            prometheus.io/path: /metrics
+            prometheus.io/port: "15020"
+
+  - it: should let an empty value in podAnnotations win
+    set:
+      telemetry.metrics.podAnnotations:
+        example.com/team: auth
+      podAnnotations:
+        example.com/team: ""
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations["example.com/team"]
+          value: ""
+
+  - it: should not ask Prometheus to scrape when metrics are disabled
+    set:
+      telemetry.metrics.enabled: false
+      podAnnotations:
+        example.com/team: auth
+    asserts:
+      - equal:
+          path: spec.template.metadata.annotations
+          value:
+            example.com/team: auth

@@ -194,11 +194,12 @@ telemetry:
     ## @param telemetry.metrics.enableRPCHistograms enables prometheus histogram metrics for RPC latency distributions
     enableRPCHistograms:
 
-    ## @param telemetry.metrics.podAnnotations [object] Annotations for the Prometheus metrics on etcd pods
+    ## @param telemetry.metrics.podAnnotations [object] Annotations for the Prometheus metrics on the OpenFGA pods
+    ## prometheus.io/port always follows telemetry.metrics.addr. Use the top-level podAnnotations to change it.
     ##
     podAnnotations:
       prometheus.io/scrape: "true"
-      prometheus.io/port: "{{ .Values.containerPorts.prometheus }}"
+      prometheus.io/path: /metrics
 
 datastore:
   metrics:
