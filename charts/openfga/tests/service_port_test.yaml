@@ -1,0 +1,49 @@
+suite: service - http port
+templates:
+  - templates/service.yaml
+  - templates/ingress.yaml
+tests:
+  - it: should expose the http port from service.port
+    template: templates/service.yaml
+    set:
+      service.port: 80
+    asserts:
+      - contains:
+          path: spec.ports
+          content:
+            name: http
+            port: 80
+            targetPort: http
+            protocol: TCP
+
+  - it: should keep the container listening on http.addr
+    template: templates/service.yaml
+    set:
+      service.port: 80
+      http.addr: 0.0.0.0:8081
+    asserts:
+      - contains:
+          path: spec.ports
+          content:
+            name: http
+            port: 80
+            targetPort: http
+            protocol: TCP
+
+  - it: should route the ingress backend to the service http port
+    set:
+      service.port: 80
+      ingress.enabled: true
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[0].backend.service.port.number
+          value: 80
+        template: templates/ingress.yaml
+      - contains:
+          path: spec.ports
+          content:
+            name: http
+            port: 80
+            targetPort: http
+            protocol: TCP
+        template: templates/service.yaml
