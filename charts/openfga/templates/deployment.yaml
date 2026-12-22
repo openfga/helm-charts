@@ -60,13 +60,16 @@ spec:
       {{- include "openfga.selectorLabels" . | nindent 6 }}
   template:
     metadata:
+      {{- $podAnnotations := deepCopy (.Values.podAnnotations | default dict) }}
+      {{- if .Values.telemetry.metrics.enabled }}
+      {{- $port := dict "prometheus.io/port" (toString (split ":" .Values.telemetry.metrics.addr)._1) }}
+      {{- $defaults := dict "prometheus.io/scrape" "true" "prometheus.io/path" "/metrics" }}
+      {{- $podAnnotations = merge $podAnnotations $port (.Values.telemetry.metrics.podAnnotations | default dict) $defaults }}
+      {{- end }}
+      {{- with $podAnnotations }}
       annotations:
-      {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
       {{- end }}
-        prometheus.io/scrape: "true"
-        prometheus.io/path: /metrics
-        prometheus.io/port: "{{ (split ":" .Values.telemetry.metrics.addr)._1 }}"
       labels:
         {{- include "openfga.labels" . | nindent 8 }}
         {{- with .Values.podExtraLabels }}
