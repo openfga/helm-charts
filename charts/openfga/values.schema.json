@@ -803,6 +803,7 @@
                     "type": "string",
                     "description": "the log level to set (for production we recommend 'info' level)",
                     "enum": [
+                        "none",
                         "debug",
                         "info",
                         "warn",

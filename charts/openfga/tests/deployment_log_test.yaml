@@ -1,0 +1,22 @@
+suite: deployment - log settings
+templates:
+  - templates/deployment.yaml
+tests:
+  - it: should render OPENFGA_LOG_LEVEL with the default level
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPENFGA_LOG_LEVEL
+            value: info
+
+  - it: should accept log.level none to disable logging
+    set:
+      log:
+        level: none
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: OPENFGA_LOG_LEVEL
+            value: none
