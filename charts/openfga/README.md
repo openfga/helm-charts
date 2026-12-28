@@ -28,7 +28,7 @@ This chart is also available for installation from the GitHub OCI registry. It r
 To pull from the GitHub OCI registry, run:
 
 ```sh
-helm install openfga -f values.yaml oci://ghcr.io/openfga/helm-charts
+helm install openfga -f values.yaml oci://ghcr.io/openfga/helm-charts/openfga
 ```
 
 ## Deprecation Notice
